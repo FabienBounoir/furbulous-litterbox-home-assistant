@@ -410,7 +410,10 @@ Configuration au lancement de l'app
 - `2`: Mixed (mixte)
 
 ### errorReportEvent (Codes d'erreur)
-- `32`: Aucune erreur
+- Masque de bits (`4128` = `4096` + `32`)
+- `0`: Aucune erreur
+- `32`: Bac à déchets plein
+- `4096`: Chat devant la litière
 - Autres codes: voir documentation device
 
 ### unitSwitch (Unités)

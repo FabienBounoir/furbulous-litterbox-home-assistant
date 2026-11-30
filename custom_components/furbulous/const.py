@@ -63,16 +63,14 @@ LITTER_TYPE = {
     2: "Mixed",
 }
 
-# Error Codes (errorReportEvent values)
-# Based on analysis of app code and common IoT error patterns
+# errorReportEvent is a bitmask (4128 = 4096 | 32). Only 0, 32 and 4096 were observed, other labels are guesses.
 ERROR_CODES = {
     0: "No error",
     1: "Sensor error - Weight sensor",
     2: "Sensor error - IR sensor", 
     4: "Motor error - Rotation blocked",
     8: "Motor error - Overload",
-    16: "Litter full - Need to empty",
-    32: "Normal operation",  # Default value when no error
+    32: "Waste bin full",  # observed 2026-11-29: stays set until the bin is emptied
     64: "Drawer not in place",
     128: "Cover open",
     256: "Temperature error",
@@ -87,14 +85,16 @@ ERROR_SEVERITY = {
     2: "warning",
     4: "error",
     8: "error",
-    16: "warning",
-    32: "info",
+    32: "warning",
     64: "warning",
     128: "warning",
     256: "error",
     512: "error",
     4096: "info",
 }
+
+ERROR_WASTE_FULL = 32
+ERROR_CAT_NEARBY = 4096
 
 # Unit of measurement
 UNIT_GRAMS = "g"

@@ -11,7 +11,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import FurbulousCatDataUpdateCoordinator
-from .const import CAT_NEARBY_STATUSES, CAT_PRESENT_STATUSES, DOMAIN, WORK_STATUS
+from .const import CAT_NEARBY_STATUSES, CAT_PRESENT_STATUSES, DOMAIN, ERROR_WASTE_FULL, WORK_STATUS
 from .device import get_device_info
 
 
@@ -242,43 +242,11 @@ class FurbulousCatWasteBinFullSensor(CoordinatorEntity, BinarySensorEntity):
         if device:
             properties = device.get("properties", {})
             
-            # Méthode 1: Vérifier le code d'erreur 16
             error_prop = properties.get("errorReportEvent")
-            if error_prop is not None:
-                if isinstance(error_prop, dict):
-                    error_code = error_prop.get("value", 0)
-                else:
-                    error_code = error_prop
-                
-                if error_code == 16:  # Litter full code
-                    return True
-            
-            # Méthode 2: Logique basée sur completionStatus
-            # completionStatus == 1 pourrait indiquer "terminé/plein"
-            completion_prop = properties.get("completionStatus")
-            if completion_prop is not None:
-                if isinstance(completion_prop, dict):
-                    completion = completion_prop.get("value", 0)
-                else:
-                    completion = completion_prop
-                
-                # Si completionStatus == 0, cela pourrait indiquer "plein"
-                # (à ajuster selon le comportement réel)
-                # Pour l'instant, on ne l'utilise que si errorCode == 16
-                pass
-            
-            # Méthode 3: Vérifier handMode == 2 (dump mode actif)
-            # Si le mode "dump" est actif, c'est peut-être parce que c'est plein
-            hand_mode_prop = properties.get("handMode")
-            if hand_mode_prop is not None:
-                if isinstance(hand_mode_prop, dict):
-                    hand_mode = hand_mode_prop.get("value", 0)
-                else:
-                    hand_mode = hand_mode_prop
-                
-                # handMode == 2 pourrait indiquer "nécessite vidage"
-                # (à ajuster selon comportement)
-                pass
+            if isinstance(error_prop, dict):
+                error_prop = error_prop.get("value")
+            if isinstance(error_prop, int):
+                return bool(error_prop & ERROR_WASTE_FULL)
         
         return False
 

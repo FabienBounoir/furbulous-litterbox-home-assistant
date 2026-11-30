@@ -36,3 +36,6 @@ print("kick handling OK")
 props = api_mod.extract_properties({"workstatus": {"value": "5", "time": 1}, "catWeight": {"value": 4200}, "mcuversion": {"value": "1.0.3"}, "x": "-1"})
 assert props == {"workstatus": 5, "catWeight": 4200, "mcuversion": "1.0.3", "x": -1}, props
 print("property normalization OK")
+
+assert [bool(c & const.ERROR_WASTE_FULL) for c in (0, 32, 4096, 4128, 544)] == [False, True, False, True, True]
+print("waste bin bit OK")

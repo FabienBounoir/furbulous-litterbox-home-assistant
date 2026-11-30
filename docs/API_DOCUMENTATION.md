@@ -164,7 +164,7 @@ sign: <md5_hash>
 | `excreteTimesEveryday` | int | Nombre d'utilisations par jour | 0-99 |
 | `excreteTimerEveryday` | int | Durée totale d'utilisation par jour (secondes) | 0-86400 |
 | `workstatus` | int | État de fonctionnement | 0=Inactif, 1=Fonctionnement, 2=Nettoyage, 3=Pause |
-| `errorReportEvent` | int | Code d'erreur | 0=Aucune, 32=Capteur, 64=Moteur, 128=Pleine |
+| `errorReportEvent` | int | Code d'erreur | Masque de bits : 0=Aucune, 32=Bac plein, 4096=Chat devant |
 | `catLitterType` | int | Type de litière | 0=Standard, 1=Bentonite, 2=Tofu, 3=Mixte |
 | `FullAutoModeSwitch` | int | Mode automatique complet | 0=Désactivé, 1=Activé |
 | `catCleanOnOff` | int | Nettoyage automatique | 0=Désactivé, 1=Activé |

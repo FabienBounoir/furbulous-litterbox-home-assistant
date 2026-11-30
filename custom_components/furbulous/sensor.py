@@ -15,6 +15,7 @@ from .const import (
     WORK_STATUS,
     LITTER_TYPE,
     ERROR_CODES,
+    ERROR_CAT_NEARBY,
     UNIT_GRAMS,
     UNIT_SECONDS,
     UNIT_TIMES,
@@ -293,7 +294,7 @@ class FurbulousCatPropertySensor(CoordinatorEntity, SensorEntity):
         
         elif self._property_key == "errorReportEvent":
             # Error code mapping
-            return ERROR_CODES.get(value, f"Erreur {value}")
+            return self._error_label(value) or f"Erreur {value}"
         
         elif self._property_key in ["FullAutoModeSwitch", "catCleanOnOff", "childLockOnOff", 
                                      "masterSleepOnOff", "DisplaySwitch", "handMode", 
@@ -377,7 +378,7 @@ class FurbulousCatPropertySensor(CoordinatorEntity, SensorEntity):
         if self._property_key == "errorReportEvent":
             error_code = value
             attrs["error_code"] = error_code
-            attrs["error_message"] = ERROR_CODES.get(error_code, f"Unknown error {error_code}")
+            attrs["error_message"] = self._error_label(error_code) or f"Unknown error {error_code}"
             attrs["error_severity"] = self._get_error_severity(error_code)
         
         return attrs
@@ -385,7 +386,11 @@ class FurbulousCatPropertySensor(CoordinatorEntity, SensorEntity):
     def _get_error_severity(self, error_code: int) -> str:
         """Get error severity level."""
         from .const import ERROR_SEVERITY
-        return ERROR_SEVERITY.get(error_code, "unknown")
+        return ERROR_SEVERITY.get(error_code, ERROR_SEVERITY.get(error_code & ~ERROR_CAT_NEARBY, "unknown"))
+
+    def _error_label(self, code: int) -> str | None:
+        # a cat in front of the box (4096) must not hide the underlying error
+        return ERROR_CODES.get(code) or ERROR_CODES.get(code & ~ERROR_CAT_NEARBY)
 
     @property
     def available(self) -> bool:

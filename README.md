@@ -227,10 +227,12 @@ Apple Home has no generic numeric or text sensor, so weight, statistics, errors 
 | `errorReportEvent` | Meaning |
 |---|---|
 | 0 | No error |
-| 16 | Litter full |
+| 32 | Waste bin full |
 | 64 | Drawer not in place |
 | 128 | Cover open |
 | 4096 | Cat nearby (informational, not an error) |
+
+Codes are bit flags and can add up: `4128` = waste bin full + cat nearby.
 
 Found another value? Download the diagnostics (**Settings → Devices → Furbulous Box → ⋮ → Download diagnostics**). Credentials are redacted. Open an issue with the file and what the box was doing.
 
