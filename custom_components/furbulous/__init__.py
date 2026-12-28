@@ -12,7 +12,7 @@ import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
@@ -51,7 +51,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     try:
         await hass.async_add_executor_job(api.authenticate)
     except FurbulousCatAuthError as err:
-        raise ConfigEntryAuthFailed from err
+        # Cloud/clock/signature hiccups at boot look like bad credentials: let HA retry (no reauth flow anyway)
+        raise ConfigEntryNotReady(str(err)) from err
 
     coordinator = FurbulousCatDataUpdateCoordinator(hass, api)
     await coordinator.async_config_entry_first_refresh()
@@ -134,8 +135,6 @@ class FurbulousCatDataUpdateCoordinator(DataUpdateCoordinator):
             self.update_interval = POLL_INTERVAL
             self._fire_new_notifications(data.get("notifications") or [])
             return data
-        except FurbulousCatAuthError as err:
-            raise ConfigEntryAuthFailed from err
         except FurbulousCatKicked as err:
             # The WebSocket isn't closed on a kick, so this poll is what logs back in: run it right when the cooldown ends
             self.update_interval = timedelta(seconds=self.api.kicked_remaining + 5)
